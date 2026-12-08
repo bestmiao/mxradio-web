@@ -170,11 +170,14 @@ function isExcluded(s){
   if(s.urls.some(u=>u.includes("wsSession=")))return true;
   return false;
 }
+const deadUrls=new Set();
 function parseStation(o){
-  if(!o||o.lastcheckok!==1)return null;
+  if(!o)return null;
+  const url=((o.url_resolved||o.url||"").trim());
+  if(o.lastcheckok!==1){if(url&&!url.includes("wsSession="))deadUrls.add(normalizeUrl(url));return null;}
   const uuid=(o.stationuuid||"").trim();if(!uuid)return null;
   const name=(o.name||"").trim();if(!name)return null;
-  const url=((o.url_resolved||o.url||"").trim());if(!url)return null;
+  if(!url)return null;
   if(url.includes("wsSession="))return null;
   const language=(o.language||"").toLowerCase();
   const tags=(o.tags||"").toLowerCase();
@@ -243,6 +246,7 @@ async function rbGet(path){
   }catch(e){return null}finally{clearTimeout(t)}
 }
 async function fetchAllStations(){
+  deadUrls.clear();
   const qs=[
     "/json/stations/bylanguage/chinese?order=clickcount&reverse=true&limit=200",
     "/json/stations/bylanguage/cantonese?order=clickcount&reverse=true&limit=200",
@@ -272,11 +276,25 @@ function isRefreshDue(){
   const last=+localStorage.getItem(LS_UPDATED)||0;
   return last<lastBoundary(Date.now());
 }
+const LS_DEAD_ONCE="mxradio-web-dead-once";
+function deadSeedIds(){
+  let prev=new Set();
+  try{prev=new Set(JSON.parse(localStorage.getItem(LS_DEAD_ONCE)||"[]"))}catch(e){}
+  const allDead=new Set();
+  for(const s of SEED_STATIONS){
+    if(s.urls&&s.urls.length&&s.urls.every(u=>deadUrls.has(normalizeUrl(u))))allDead.add(s.id);
+  }
+  try{localStorage.setItem(LS_DEAD_ONCE,JSON.stringify([...allDead]))}catch(e){}
+  return new Set([...allDead].filter(id=>prev.has(id)));
+}
 async function refreshStations(){
   try{
     const api=await fetchAllStations();
     if(!api.length)return;
-    const merged=mergeStations(SEED_STATIONS,api);
+    const dead=deadSeedIds();
+    const seeds=dead.size?SEED_STATIONS.filter(s=>!dead.has(s.id)):SEED_STATIONS;
+    if(dead.size){for(const id of dead)favs.delete(id);try{localStorage.setItem("mxradio-web-favs",JSON.stringify([...favs]))}catch(e){}}
+    const merged=mergeStations(seeds,api);
     STATIONS=merged;
     try{
       localStorage.setItem(LS_STATIONS,JSON.stringify(merged));
