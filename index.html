@@ -43,14 +43,6 @@ header{position:sticky;top:0;z-index:10;background:rgba(246,247,251,.86);backdro
 input[type=range]{width:80px;accent-color:var(--red)}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:rgba(20,20,28,.92);color:#fff;padding:9px 16px;border-radius:999px;font-size:13px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90%;text-align:center}
 .toast.show{opacity:1}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.32);display:none;align-items:flex-end;justify-content:center;z-index:40}
-.modal.open{display:flex}
-.sheet{background:#fff;width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:10px 20px 28px}
-.handle{width:40px;height:4px;border-radius:4px;background:#e5e5ea;margin:6px auto 14px}
-.sheet h3{font-size:17px;text-align:center;margin-bottom:14px}
-.opt{display:flex;align-items:center;justify-content:space-between;padding:14px 6px;border-bottom:1px solid #f0f0f4;font-size:15px;cursor:pointer}
-.opt.sel{color:var(--red);font-weight:700}
-.opt.cancel{color:var(--red);justify-content:center;border-bottom:none}
 .empty{padding:40px 0;text-align:center;color:var(--muted);font-size:14px}
 .foot{max-width:760px;margin:18px auto 0;padding:0 20px;color:#9a9aa5;font-size:12px;line-height:1.7;text-align:center}
 @media(max-width:560px){.title{font-size:24px}input[type=range]{display:none}.chip{font-size:13px}}
@@ -65,14 +57,12 @@ input[type=range]{width:80px;accent-color:var(--red)}
 <div class="player">
   <div class="p-tile" id="pTile">♪</div>
   <div class="p-meta" id="pMeta"><div class="p-name" id="pName">还没播放</div><div class="p-status" id="pStatus">点一个台开始听</div></div>
-  <button class="btn ghost small" id="timerBtn" title="定时关闭">⏰</button>
   <button class="btn ghost" id="prevBtn" title="上一个">⏮</button>
   <button class="btn" id="playBtn" title="播放 / 暂停">▶</button>
   <button class="btn ghost" id="nextBtn" title="下一个">⏭</button>
   <input type="range" id="vol" min="0" max="100" value="80" title="音量">
 </div>
 <div class="toast" id="toast"></div>
-<div class="modal" id="timerModal"><div class="sheet"><div class="handle"></div><h3>定时关闭</h3><div id="timerOpts"></div></div></div>
 <audio id="audio" preload="none"></audio>
 
 <script>
@@ -307,7 +297,7 @@ function loadCachedStations(){
   }catch(e){return seeds}
 }
 let STATIONS=loadCachedStations();
-let curCat="喜欢", curId=null, curUrlIdx=0, hls=null, isPlaying=false, sleepEnd=null, sleepTimer=null;
+let curCat="喜欢", curId=null, curUrlIdx=0, hls=null, isPlaying=false;
 let favs=new Set(JSON.parse(localStorage.getItem("mxradio-web-favs")||"[]"));
 const audio=document.getElementById("audio"), listEl=document.getElementById("list"), chipsEl=document.getElementById("chips");
 const toastEl=document.getElementById("toast");
@@ -341,14 +331,6 @@ document.getElementById("nextBtn").onclick=()=>playNext(1);
 document.getElementById("vol").oninput=e=>{audio.volume=e.target.value/100};
 audio.volume=0.8;
 document.getElementById("pMeta").onclick=()=>{if(curId){const el=document.querySelector(`.row[data-id="${curId}"]`);if(el)el.scrollIntoView({behavior:"smooth",block:"center"})}};
-// sleep timer
-const modal=document.getElementById("timerModal"), optsEl=document.getElementById("timerOpts");
-function renderTimerOpts(){const opts=[15,30,60,90];optsEl.innerHTML=opts.map(m=>`<div class="opt ${sleepEnd&&sleepEnd-m*60000<=Date.now()+1000&&sleepEnd>Date.now()?"sel":""}" data-m="${m}">${m} 分钟后停止 ${sleepEnd&&Date.now()<sleepEnd?"✓":""}</div>`).join("")+`<div class="opt cancel" data-m="0">取消定时</div><div class="opt cancel" data-m="-1">关闭</div>`;
-optsEl.querySelectorAll(".opt").forEach(o=>o.onclick=()=>{const m=+o.dataset.m;if(m===-1){modal.classList.remove("open");return}if(m===0){clearSleep();toast("已取消定时");modal.classList.remove("open");renderTimerOpts();return}setSleep(m);modal.classList.remove("open")})}
-function setSleep(m){clearSleep();sleepEnd=Date.now()+m*60000;sleepTimer=setTimeout(()=>{audio.pause();clearSleep();toast("定时到了，已停止播放")},m*60000);toast(`定时关闭：${m} 分钟后停止`);renderTimerOpts()}
-function clearSleep(){sleepEnd=null;if(sleepTimer)clearTimeout(sleepTimer);sleepTimer=null}
-document.getElementById("timerBtn").onclick=()=>{renderTimerOpts();modal.classList.add("open")};
-modal.onclick=e=>{if(e.target===modal)modal.classList.remove("open")};
 renderChips();renderList();
 if(isRefreshDue())refreshStations();
 </script>
