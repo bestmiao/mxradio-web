@@ -15,8 +15,13 @@ header{position:sticky;top:0;z-index:10;background:rgba(246,247,251,.86);backdro
 .ver{font-size:12px;color:#9696a0;margin-bottom:2px;white-space:nowrap}
 .sub{font-size:12px;color:var(--muted);margin-top:6px}
 .chips{display:flex;gap:8px;margin:14px 20px 0}
-.chip{flex:1;height:40px;border-radius:20px;border:1px solid var(--stroke);background:var(--glass);display:flex;align-items:center;justify-content:center;font-size:14px;letter-spacing:.15em;color:var(--text);cursor:pointer;user-select:none}
-.chip.active{background:var(--red-pale);border-color:rgba(229,57,69,.25);color:var(--text);font-weight:700}
+.chip{flex:1;height:40px;border-radius:20px;border:1px solid var(--cb,rgba(0,0,0,.08));background:var(--cp,#fff);display:flex;align-items:center;justify-content:center;font-size:14px;letter-spacing:.15em;color:var(--cc,#191920);cursor:pointer;user-select:none}
+.chip[data-c="喜欢"]{--cc:#E63946;--cp:#FFE4E4;--cb:rgba(229,57,69,.18);--cba:rgba(229,57,69,.45)}
+.chip[data-c="中文"]{--cc:#FF831B;--cp:#FFF0DC;--cb:rgba(255,131,27,.18);--cba:rgba(255,131,27,.45)}
+.chip[data-c="日韩"]{--cc:#17A2B8;--cp:#DCF5F8;--cb:rgba(23,162,184,.18);--cba:rgba(23,162,184,.45)}
+.chip[data-c="欧美"]{--cc:#4A90D9;--cp:#E4EEFC;--cb:rgba(74,144,217,.18);--cba:rgba(74,144,217,.45)}
+.chip[data-c="其他"]{--cc:#9B59B6;--cp:#F2E6F7;--cb:rgba(155,89,182,.18);--cba:rgba(155,89,182,.45)}
+.chip.active{font-weight:700;border-color:var(--cba,rgba(229,57,69,.45))}
 .list{padding:12px 16px 0;display:flex;flex-direction:column;gap:10px;max-width:760px;margin:0 auto;width:100%}
 .row{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid rgba(0,0,0,.05);border-radius:18px;padding:12px 12px;cursor:pointer;box-shadow:0 1px 6px rgba(0,0,0,.04)}
 .row.playing{border-color:rgba(229,57,69,.35);box-shadow:0 0 0 1px rgba(229,57,69,.18),0 4px 14px rgba(229,57,69,.08)}
@@ -50,7 +55,7 @@ input[type=range]{width:80px;accent-color:var(--red)}
 </head>
 <body>
 <header>
-  <div class="brand"><div class="title">MXRadio</div><div class="ver">1.0.9</div></div>
+  <div class="brand"><div class="title">MXRadio</div><div class="ver">1.0.10</div></div>
 </header>
 <div class="chips" id="chips"></div>
 <div class="list" id="list"></div>
